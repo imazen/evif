@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pull the per-job ledgers of a finished (or running) trade jobset out of the archive CAS.
 
-usage: assemble_grid.py CAS_DIR OUT_DIR LEDGER.parquet [LEDGER.parquet ...]
+usage: assemble_grid.py CAS_DIR OUT_DIR LEDGER.parquet [LEDGER.parquet ...] [--also-cas DIR ...]
 For every DONE job: read its result.json from the CAS (hash-checked), read the ledger object it names
 (hash-checked), and write OUT_DIR/<view>__<template-key>/ledger.jsonl plus the receipts of the run
 (SPEC/JUDGES/CONTROL/... from the same job). A view declared as several family jobs gets one directory
@@ -15,11 +15,17 @@ p = argparse.ArgumentParser(description=__doc__)
 p.add_argument("cas", type=Path)
 p.add_argument("out", type=Path)
 p.add_argument("ledgers", nargs="+", type=Path)
+p.add_argument("--also-cas", type=Path, action="append", default=[],
+               help="further CAS dirs to look in when an object is not in CAS_DIR (a store split by evacuation)")
 a = p.parse_args()
 
 
 def sha(b): return hashlib.sha256(b).hexdigest()
-def cas(h): return a.cas / h[:2] / h[2:4] / h
+def cas(h):
+    for root in [a.cas, *a.also_cas]:
+        if (root / h[:2] / h[2:4] / h).exists():
+            return root / h[:2] / h[2:4] / h
+    return a.cas / h[:2] / h[2:4] / h
 
 
 def load(path):
