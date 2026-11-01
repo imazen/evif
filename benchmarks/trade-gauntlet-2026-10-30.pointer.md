@@ -12,8 +12,6 @@ then its file count, byte total and a 40-file SHA-256 sample were compared with 
 | `gauntlet-cas/` (the gauntlet store below) | 29,572 | 306,727,382,641 |
 | `gauntlet-assembled/` (per-job ledgers and receipts) | 27,551 | 3,690,768,247 |
 | `gate-gauntlet/` (result files named below) | 6 | 302,623,508 |
-| `pilot-r3800x/` (pilot shards 00-03 and 08-13) | 215,325 | 73,341,625,050 |
-| `pilot-i270/` (pilot shards 04-07) | 84,451 | 30,368,832,825 |
 | `trainleg-cas/` (every store object written after 2026-10-30 11:55Z: the training-leg and diagnostic runs) | 52,419 | 303,274,146,526 |
 | `trainleg-assembled/` (per-job ledgers and receipts of the training-leg run) | 69,751 | 15,282,719,349 |
 | `diag-assembled/` (the same for the diagnostic run) | 5,081 | 1,077,945,318 |
@@ -23,6 +21,13 @@ then its file count, byte total and a 40-file SHA-256 sample were compared with 
 that the diagnostic run moved into the store after the first listing. Coverage check: all 81,991 files of the store on r3800x
 (29,572 + 52,419) are present in `gauntlet-cas/` or `trainleg-cas/` with equal size. The three ledger checksum lists named
 below sit in the archive root, and every per-job ledger on the tower copies was re-hashed against them.
+
+**2026-11-01: the tower trees are now the only copies.** All 81,991 files of the r3800x store were checked again on tower
+(`gauntlet-cas/` or `trainleg-cas/`, equal size) and the worker copies (`grid-cas`, the three `*-assembled` trees) were
+deleted; the `~/chromatrade-data/` paths below describe where the runs wrote, and the same relative paths hold under the
+tower root. The pilot's stores (`pilot-r3800x/`, `pilot-i270/` on tower, 98 GB, and the worker copies, 98 GB) were deleted as
+superseded by the grid: the pilot ran an earlier binary, before the 64 px amendment. Its 14 shard ledgers, receipts and gate outputs stay in `handoff-chroma-trade/chroma-trade/`
+(`pilot-final/shard-NN/ledger.jsonl`, `gate-pilot/`), so the pilot tables recompute from them.
 
 - **Gauntlet grid** (2,755 jobs over 1,691 views, 173 sources): content-addressed store on r3800x,
   `~/chromatrade-data/grid-cas/<aa>/<bb>/<sha256>` (29,572 files, 285 GiB at the time of the gauntlet; the same store later
@@ -43,8 +48,8 @@ below sit in the archive root, and every per-job ledger on the tower copies was 
   `~/chromatrade-data/diag-assembled/`; `~/chromatrade-data/LEDGERS-diag.sha256` (508 lines), itself
   `bd1fd66d6234f537f2b9e200cbf7e6d768f2988a7c081ffae712c6065e841150`. Store check: 525 done rows, 478,868 pack members
   hash-verified (20.6 GB), 0 problems.
-- **Pilot** (81 sources, 162 views, 14 shards, 185,520 rows, loose `.evif` files): r3800x and i270, `~/chromatrade-data/pilot`
-  (155 GB).
+- **Pilot** (81 sources, 162 views, 14 shards, 185,520 rows): stores deleted 2026-11-01 (above); ledgers and receipts in
+  `handoff-chroma-trade/chroma-trade/pilot-final/`.
 - **Result files** (gauntlet): `TALLIES.json` f10a5566e33f9486c805590a08f253f701d1b5d92f6b7e018bf2726cc62c7835,
   `BOOTSTRAP.json` d0eadb7ab404d0713d197eda2e128d0d0fc07e3db766290103a449dd14d3c6b6, verification receipt
   d553ea62db42cdeef143e14da17edfb5602319f9790d4abf630e6d1009834126, EVIF sample receipt
